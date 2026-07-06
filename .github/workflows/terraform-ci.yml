@@ -1,10 +1,11 @@
 name: Terraform CI
 
 on:
-  pull_request:
+  push:
     branches:
       - main
-  push:
+      - feature/**
+  pull_request:
     branches:
       - main
 
@@ -14,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Terraform
@@ -24,7 +25,7 @@ jobs:
         run: terraform fmt -check -recursive
 
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -input=false
 
       - name: Terraform Validate
         run: terraform validate
@@ -32,16 +33,18 @@ jobs:
       - name: Setup TFLint
         uses: terraform-linters/setup-tflint@v4
 
+      - name: Initialize TFLint
+        run: tflint --init
+
       - name: Run TFLint
-        run: |
-          tflint --init
-          tflint
+        run: tflint --recursive
 
       - name: Run Checkov
         uses: bridgecrewio/checkov-action@master
         with:
           directory: .
           framework: terraform
+          soft_fail: false
 
       - name: Terraform Plan
-        run: terraform plan -no-color
+        run: terraform plan -input=false -no-color
