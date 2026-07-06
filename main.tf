@@ -13,4 +13,5 @@ provider "random" {}
 
 resource "random_pet" "app_name" {
   length = 2
+  prefix = var.environment
 }
